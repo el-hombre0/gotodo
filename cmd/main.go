@@ -7,17 +7,16 @@ import (
 	"os"
 
 	"github.com/el-hombre0/gotodo/internal/service"
-	// "github.com/joho/godotenv"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	// if err := godotenv.Load(); err != nil {
-	// 	slog.Error("не удалось загрузить файл .env с данными среды окружения")
-	// 	return
-	// }
+	if err := godotenv.Load(); err != nil {
+		slog.Error("не удалось загрузить файл .env с данными среды окружения")
+		return
+	}
 
-	// storagePath := os.Getenv("STORAGE_PATH")
-	storagePath := "/home/stas/Programming/goprojects/sandbox/gotodo/.gotodo/tasks.json"
+	storagePath := os.Getenv("STORAGE_PATH")
 
 	fmt.Print("####################### Gotodo - менеджер задач в терминале #######################\n")
 	var cmd string

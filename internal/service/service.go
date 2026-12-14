@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"slices"
 
@@ -98,14 +99,19 @@ func ClearAllTasks(storagePath string) error {
 /*
 Функция checkFileExistsAndCreateOtherwise проверяет существование файла filePath и создает его при необходимости.
 */
-func checkFileExistsAndCreateOtherwise(filePath string) (error) {
+func checkFileExistsAndCreateOtherwise(filePath string) error {
 	_, err := os.Stat(filePath)
 	if errors.Is(err, os.ErrNotExist) {
 		file, err := os.Create(filePath)
 		if err != nil {
 			return fmt.Errorf("не удалось создать файл хранилища задач: %v", err)
 		}
-		defer file.Close()
+		defer func() {
+			err = file.Close()
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось закрыть файл хранилища задач: %v", err))
+			}
+		}()
 		return nil
 
 	} else if err != nil {
@@ -131,7 +137,6 @@ func saveTasksList(tasks []types.TaskT, filePath string) error {
 	return nil
 }
 
-
 func saveNewTask(task types.TaskT, storagePath string) (int, error) {
 	tasks, err := getAllTasks(storagePath)
 	if err != nil {
@@ -139,6 +144,9 @@ func saveNewTask(task types.TaskT, storagePath string) (int, error) {
 	}
 
 	maxTaskId, err := findMaxTaskId(tasks)
+	if err != nil {
+		return 0, fmt.Errorf("не удалось получить максимальное значение ID из списка задач: %v", err)
+	}
 
 	task.Id = maxTaskId + 1
 
@@ -174,6 +182,9 @@ func getAllTasks(storagePath string) ([]types.TaskT, error) {
 	return tasks, nil
 }
 
+/*
+Функция findMaxTaskId возвращает максимальное значение ID в списке задач
+*/
 func findMaxTaskId(tasks []types.TaskT) (int, error) {
 	if len(tasks) == 0 {
 		return -1, nil
