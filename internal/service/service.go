@@ -13,10 +13,11 @@ import (
 	"github.com/el-hombre0/gotodo/internal/types"
 )
 
-func AddTask(taskText string, storagePath string) (int, error) {
+func AddTask(taskText string, priority int, storagePath string) (int, error) {
 	var task types.TaskT
 	task.Text = taskText
 	task.IsDone = false
+	task.Priority = priority
 	id, err := saveNewTask(task, storagePath)
 	if err != nil {
 		return 0, fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)

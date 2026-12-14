@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/el-hombre0/gotodo/internal/service"
+	"github.com/fatih/color"
 	"github.com/joho/godotenv"
 )
 
@@ -21,6 +22,7 @@ func main() {
 	fmt.Print("####################### Gotodo - менеджер задач в терминале #######################\n")
 	var cmd string
 	var taskText string
+	var priority int
 	scnr := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("\n\n------------Введите команду (add, list, done, rm, clear): \n")
@@ -38,8 +40,22 @@ func main() {
 			}
 			if err = scnr.Err(); err != nil {
 				slog.Error(fmt.Sprintf("ошибка во время считывания задачи: %v", err))
+				continue
 			}
-			taskId, err := service.AddTask(taskText, storagePath)
+
+			fmt.Print("Введите приоритет задачи (1 - высший, 3 - нисший):\n")
+			_, err = fmt.Scan(&priority)
+			if err != nil {
+				slog.Error(fmt.Sprintf("ошибка во время считывания приоритета задачи: %v", err))
+				continue
+			} 
+			
+			if priority > 3 || priority < 1 {
+				slog.Error(fmt.Sprintf("недопустимое значение приоритета задачи: %d", priority))
+				continue
+			}
+
+			taskId, err := service.AddTask(taskText, priority, storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось добавить задачу в список задач: %v", err))
 				continue
@@ -54,8 +70,19 @@ func main() {
 			if len(tasks) == 0 {
 				fmt.Println("Список пуст.")
 			} else {
+				yellow := color.New(color.FgYellow).PrintfFunc()
+				orange := color.RGB(255, 165, 0).PrintfFunc()
+				red := color.New(color.FgRed).PrintfFunc()
+
 				for _, t := range tasks {
-					fmt.Printf("\n\nID: %d,\ntext: %s,\nisDone: %t\n", t.Id, t.Text, t.IsDone)
+					switch t.Priority {
+					case 3:
+						yellow("\n\nID: %d,\ntext: %s,\nisDone: %t,\npriority: %d\n", t.Id, t.Text, t.IsDone, t.Priority)
+					case 2:
+						orange("\n\nID: %d,\ntext: %s,\nisDone: %t,\npriority: %d\n", t.Id, t.Text, t.IsDone, t.Priority)
+					case 1:
+						red("\n\nID: %d,\ntext: %s,\nisDone: %t,\npriority: %d\n", t.Id, t.Text, t.IsDone, t.Priority)
+					}
 				}
 			}
 
