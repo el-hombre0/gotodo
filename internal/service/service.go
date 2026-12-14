@@ -88,8 +88,12 @@ func RemoveTask(id int) (types.TaskT, error) {
 	return taskToBeDeleted, nil
 }
 
-func ClearAllTasks() {
-
+func ClearAllTasks() error {
+	err := os.Remove(FILENAME)
+	if err != nil {
+		return fmt.Errorf("не удалось удалить указанный файл")
+	}
+	return nil
 }
 
 func saveTasksList(tasks []types.TaskT, filePath string) error {

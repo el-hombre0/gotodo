@@ -83,7 +83,11 @@ func main() {
 
 
 		case "clear":
-			service.ClearAllTasks()
+			err := service.ClearAllTasks()
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось выполнить очистку списка задач: %v", err))
+			}
+			fmt.Println("Все задачи удалены")
 
 		default:
 			fmt.Println("команада не распознана, повторите ввод...")
