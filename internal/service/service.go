@@ -13,7 +13,7 @@ import (
 
 const FILENAME = "/home/stas/Programming/goprojects/sandbox/gotodo/.gotodo/tasks.json"
 
-func AddTask(taskText string) (int, error){
+func AddTask(taskText string) (int, error) {
 	var task types.TaskT
 	task.Text = taskText
 	task.IsDone = false
@@ -24,7 +24,7 @@ func AddTask(taskText string) (int, error){
 	return id, nil
 }
 
-func ListTasks() ([]types.TaskT, error){
+func ListTasks() ([]types.TaskT, error) {
 	tasks, err := getAllTasks()
 	if err != nil {
 		return nil, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
@@ -57,8 +57,35 @@ func DoneTask(id int) (types.TaskT, error) {
 	return targetTask, nil
 }
 
-func RemoveTask() {
+/*
+Функция RemoveTask выполняет удаление задачи по переданному id из хранилища
+*/
+func RemoveTask(id int) (types.TaskT, error) {
+	tasks, err := getAllTasks()
+	if err != nil {
+		return types.TaskT{}, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
+	}
 
+	idPresented := slices.ContainsFunc(tasks, func(t types.TaskT) bool {
+		return t.Id == id
+	})
+
+	var taskToBeDeleted types.TaskT
+
+	if idPresented {
+		taskToBeDeleted = tasks[id]
+		tasks = slices.Delete(tasks, id, id+1)
+	} else {
+		return types.TaskT{}, fmt.Errorf("задача с переданным ID не найдена в списке")
+	}
+
+	err = saveTasksList(tasks, FILENAME)
+
+	if err != nil {
+		return types.TaskT{}, fmt.Errorf("не удалось удалить задачу по переданному ID: %v", err)
+	}
+
+	return taskToBeDeleted, nil
 }
 
 func ClearAllTasks() {
@@ -105,7 +132,7 @@ func saveNewTask(task types.TaskT) (int, error) {
 	return task.Id, nil
 }
 
-func getAllTasks() ([]types.TaskT, error){
+func getAllTasks() ([]types.TaskT, error) {
 	tasks := make([]types.TaskT, 32)
 	rawData, err := os.ReadFile(FILENAME)
 	if err != nil {

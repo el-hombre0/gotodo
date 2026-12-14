@@ -64,7 +64,23 @@ func main() {
 			fmt.Printf("Завершена задача:\n- ID: %d,\n- text: %s,\n- isDone: %t\n", task.Id, task.Text, task.IsDone)
 
 		case "rm":
-			service.RemoveTask()
+
+			var taskId int
+
+			fmt.Println("Введите ID задачи для удаления:")
+			_, err := fmt.Scan(&taskId)
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось считать значение ID задачи: %v", err))
+				continue
+			}
+			task, err := service.RemoveTask(taskId)
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось удалить задачу: %v", err))
+				continue
+			}
+			fmt.Printf("Удалена задача:\n- ID: %d,\n- text: %s,\n- isDone: %t\n", task.Id, task.Text, task.IsDone)
+
+
 
 		case "clear":
 			service.ClearAllTasks()
