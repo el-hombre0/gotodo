@@ -7,9 +7,17 @@ import (
 	"os"
 
 	"github.com/el-hombre0/gotodo/internal/service"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		slog.Error("не удалось загрузить файл .env с данными среды окружения")
+		return
+	}
+
+	storagePath := os.Getenv("STORAGE_PATH")
+
 	fmt.Print("####################### Gotodo - менеджер задач в терминале #######################\n")
 	var cmd string
 	var taskText string
@@ -31,7 +39,7 @@ func main() {
 			if err = scnr.Err(); err != nil {
 				slog.Error(fmt.Sprintf("ошибка во время считывания задачи: %v", err))
 			}
-			taskId, err := service.AddTask(taskText)
+			taskId, err := service.AddTask(taskText, storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось добавить задачу в список задач: %v", err))
 				continue
@@ -39,7 +47,7 @@ func main() {
 			fmt.Printf("ID добавленной задачи: %d\n", taskId)
 
 		case "list":
-			tasks, err := service.ListTasks()
+			tasks, err := service.ListTasks(storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось побработать запрос на получения списка всех задач: %v", err))
 			}
@@ -56,7 +64,7 @@ func main() {
 				slog.Error(fmt.Sprintf("не удалось считать значение ID задачи: %v", err))
 				continue
 			}
-			task, err := service.DoneTask(taskId)
+			task, err := service.DoneTask(taskId, storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось завершить задачу: %v", err))
 				continue
@@ -73,7 +81,7 @@ func main() {
 				slog.Error(fmt.Sprintf("не удалось считать значение ID задачи: %v", err))
 				continue
 			}
-			task, err := service.RemoveTask(taskId)
+			task, err := service.RemoveTask(taskId, storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось удалить задачу: %v", err))
 				continue
@@ -83,7 +91,7 @@ func main() {
 
 
 		case "clear":
-			err := service.ClearAllTasks()
+			err := service.ClearAllTasks(storagePath)
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось выполнить очистку списка задач: %v", err))
 			}

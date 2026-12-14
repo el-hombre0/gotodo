@@ -11,21 +11,19 @@ import (
 	"github.com/el-hombre0/gotodo/internal/types"
 )
 
-const FILENAME = "/home/stas/Programming/goprojects/sandbox/gotodo/.gotodo/tasks.json"
-
-func AddTask(taskText string) (int, error) {
+func AddTask(taskText string, storagePath string) (int, error) {
 	var task types.TaskT
 	task.Text = taskText
 	task.IsDone = false
-	id, err := saveNewTask(task)
+	id, err := saveNewTask(task, storagePath)
 	if err != nil {
 		return 0, fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
 	}
 	return id, nil
 }
 
-func ListTasks() ([]types.TaskT, error) {
-	tasks, err := getAllTasks()
+func ListTasks(storagePath string) ([]types.TaskT, error) {
+	tasks, err := getAllTasks(storagePath)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
 	}
@@ -33,8 +31,8 @@ func ListTasks() ([]types.TaskT, error) {
 
 }
 
-func DoneTask(id int) (types.TaskT, error) {
-	tasks, err := getAllTasks()
+func DoneTask(id int, storagePath string) (types.TaskT, error) {
+	tasks, err := getAllTasks(storagePath)
 	if err != nil {
 		return types.TaskT{}, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
 	}
@@ -49,7 +47,7 @@ func DoneTask(id int) (types.TaskT, error) {
 		return types.TaskT{}, fmt.Errorf("не найдена задача с указанным ID")
 	}
 
-	err = saveTasksList(tasks, FILENAME)
+	err = saveTasksList(tasks, storagePath)
 	if err != nil {
 		return types.TaskT{}, fmt.Errorf("не удалось сохранить весь список задач в файл: %v", err)
 	}
@@ -60,8 +58,8 @@ func DoneTask(id int) (types.TaskT, error) {
 /*
 Функция RemoveTask выполняет удаление задачи по переданному id из хранилища
 */
-func RemoveTask(id int) (types.TaskT, error) {
-	tasks, err := getAllTasks()
+func RemoveTask(id int, storagePath string) (types.TaskT, error) {
+	tasks, err := getAllTasks(storagePath)
 	if err != nil {
 		return types.TaskT{}, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
 	}
@@ -79,7 +77,7 @@ func RemoveTask(id int) (types.TaskT, error) {
 		return types.TaskT{}, fmt.Errorf("задача с переданным ID не найдена в списке")
 	}
 
-	err = saveTasksList(tasks, FILENAME)
+	err = saveTasksList(tasks, storagePath)
 
 	if err != nil {
 		return types.TaskT{}, fmt.Errorf("не удалось удалить задачу по переданному ID: %v", err)
@@ -88,8 +86,8 @@ func RemoveTask(id int) (types.TaskT, error) {
 	return taskToBeDeleted, nil
 }
 
-func ClearAllTasks() error {
-	err := os.Remove(FILENAME)
+func ClearAllTasks(storagePath string) error {
+	err := os.Remove(storagePath)
 	if err != nil {
 		return fmt.Errorf("не удалось удалить указанный файл")
 	}
@@ -108,17 +106,9 @@ func saveTasksList(tasks []types.TaskT, filePath string) error {
 	return nil
 }
 
-// func checkTaskAvailability(id int) (bool, error){
-// 	tasks, err := getAllTasks()
-// 	for _, t := range(tasks){
-// 		if t.Id == id
-// 	}
-// }
 
-func saveNewTask(task types.TaskT) (int, error) {
-	filePath := FILENAME
-
-	tasks, err := getAllTasks()
+func saveNewTask(task types.TaskT, storagePath string) (int, error) {
+	tasks, err := getAllTasks(storagePath)
 	if err != nil {
 		return 0, fmt.Errorf("не удалось извлечь все задачи из файла: %v", err)
 	}
@@ -129,16 +119,16 @@ func saveNewTask(task types.TaskT) (int, error) {
 
 	tasks = append(tasks, task)
 
-	err = saveTasksList(tasks, filePath)
+	err = saveTasksList(tasks, storagePath)
 	if err != nil {
 		return 0, fmt.Errorf("не удалось сохранить весь список задач в файл: %v", err)
 	}
 	return task.Id, nil
 }
 
-func getAllTasks() ([]types.TaskT, error) {
+func getAllTasks(storagePath string) ([]types.TaskT, error) {
 	tasks := make([]types.TaskT, 32)
-	rawData, err := os.ReadFile(FILENAME)
+	rawData, err := os.ReadFile(storagePath)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка во время чтения файла хранилища: %v", err)
 	}
