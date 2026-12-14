@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -94,11 +95,35 @@ func ClearAllTasks(storagePath string) error {
 	return nil
 }
 
+/*
+Функция checkFileExistsAndCreateOtherwise проверяет существование файла filePath и создает его при необходимости.
+*/
+func checkFileExistsAndCreateOtherwise(filePath string) (error) {
+	_, err := os.Stat(filePath)
+	if errors.Is(err, os.ErrNotExist) {
+		file, err := os.Create(filePath)
+		if err != nil {
+			return fmt.Errorf("не удалось создать файл хранилища задач: %v", err)
+		}
+		defer file.Close()
+		return nil
+
+	} else if err != nil {
+		return fmt.Errorf("не удалось проверить файл: %v", err)
+	}
+	return nil
+}
+
 func saveTasksList(tasks []types.TaskT, filePath string) error {
 	data, err := json.MarshalIndent(tasks, "", "    ")
 	if err != nil {
 		return fmt.Errorf("ошибка во время сериализациии данных в JSON: %v", err)
 	}
+	err = checkFileExistsAndCreateOtherwise(filePath)
+	if err != nil {
+		return fmt.Errorf("не удалось проверить существует ли файл: %v", err)
+	}
+
 	err = os.WriteFile(filePath, data, 0644)
 	if err != nil {
 		return fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
@@ -128,6 +153,11 @@ func saveNewTask(task types.TaskT, storagePath string) (int, error) {
 
 func getAllTasks(storagePath string) ([]types.TaskT, error) {
 	tasks := make([]types.TaskT, 32)
+	err := checkFileExistsAndCreateOtherwise(storagePath)
+	if err != nil {
+		return nil, fmt.Errorf("не удалось проверить существование файла %s: %v", storagePath, err)
+	}
+
 	rawData, err := os.ReadFile(storagePath)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка во время чтения файла хранилища: %v", err)
@@ -146,7 +176,7 @@ func getAllTasks(storagePath string) ([]types.TaskT, error) {
 
 func findMaxTaskId(tasks []types.TaskT) (int, error) {
 	if len(tasks) == 0 {
-		return 0, nil
+		return -1, nil
 	}
 	maxId := slices.MaxFunc(tasks, func(a, b types.TaskT) int {
 		return cmp.Compare(a.Id, b.Id)

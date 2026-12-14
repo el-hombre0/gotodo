@@ -7,16 +7,17 @@ import (
 	"os"
 
 	"github.com/el-hombre0/gotodo/internal/service"
-	"github.com/joho/godotenv"
+	// "github.com/joho/godotenv"
 )
 
 func main() {
-	if err := godotenv.Load(); err != nil {
-		slog.Error("не удалось загрузить файл .env с данными среды окружения")
-		return
-	}
+	// if err := godotenv.Load(); err != nil {
+	// 	slog.Error("не удалось загрузить файл .env с данными среды окружения")
+	// 	return
+	// }
 
-	storagePath := os.Getenv("STORAGE_PATH")
+	// storagePath := os.Getenv("STORAGE_PATH")
+	storagePath := "/home/stas/Programming/goprojects/sandbox/gotodo/.gotodo/tasks.json"
 
 	fmt.Print("####################### Gotodo - менеджер задач в терминале #######################\n")
 	var cmd string
@@ -51,8 +52,12 @@ func main() {
 			if err != nil {
 				slog.Error(fmt.Sprintf("не удалось побработать запрос на получения списка всех задач: %v", err))
 			}
-			for _, t := range tasks {
-				fmt.Printf("\n\nID: %d,\ntext: %s,\nisDone: %t\n", t.Id, t.Text, t.IsDone)
+			if len(tasks) == 0 {
+				fmt.Println("Список пуст.")
+			} else {
+				for _, t := range tasks {
+					fmt.Printf("\n\nID: %d,\ntext: %s,\nisDone: %t\n", t.Id, t.Text, t.IsDone)
+				}
 			}
 
 		case "done":
@@ -87,8 +92,6 @@ func main() {
 				continue
 			}
 			fmt.Printf("Удалена задача:\n- ID: %d,\n- text: %s,\n- isDone: %t\n", task.Id, task.Text, task.IsDone)
-
-
 
 		case "clear":
 			err := service.ClearAllTasks(storagePath)
