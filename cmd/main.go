@@ -7,11 +7,9 @@ import (
 	"os"
 
 	"github.com/el-hombre0/gotodo/internal/service"
-
 )
 
-
-func main(){
+func main() {
 	fmt.Print("####################### Gotodo - менеджер задач в терминале #######################\n")
 	var cmd string
 	var taskText string
@@ -27,7 +25,7 @@ func main(){
 		switch cmd {
 		case "add":
 			fmt.Print("Введите задачу:\n")
-			if scnr.Scan(){
+			if scnr.Scan() {
 				taskText = scnr.Text()
 			}
 			if err = scnr.Err(); err != nil {
@@ -50,7 +48,20 @@ func main(){
 			}
 
 		case "done":
-			service.DoneTask()
+			var taskId int
+
+			fmt.Println("Введите ID задачи для завершения:")
+			_, err := fmt.Scan(&taskId)
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось считать значение ID задачи: %v", err))
+				continue
+			}
+			task, err := service.DoneTask(taskId)
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось завершить задачу: %v", err))
+				continue
+			}
+			fmt.Printf("Завершена задача:\n- ID: %d,\n- text: %s,\n- isDone: %t\n", task.Id, task.Text, task.IsDone)
 
 		case "rm":
 			service.RemoveTask()

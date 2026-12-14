@@ -17,7 +17,7 @@ func AddTask(taskText string) (int, error){
 	var task types.TaskT
 	task.Text = taskText
 	task.IsDone = false
-	id, err := saveToFile(task)
+	id, err := saveNewTask(task)
 	if err != nil {
 		return 0, fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
 	}
@@ -33,8 +33,28 @@ func ListTasks() ([]types.TaskT, error){
 
 }
 
-func DoneTask() {
+func DoneTask(id int) (types.TaskT, error) {
+	tasks, err := getAllTasks()
+	if err != nil {
+		return types.TaskT{}, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
+	}
+	var targetTask types.TaskT
+	for i := range tasks {
+		if tasks[i].Id == id {
+			tasks[i].IsDone = true
+			targetTask = tasks[i]
+		}
+	}
+	if targetTask.Text == "" {
+		return types.TaskT{}, fmt.Errorf("не найдена задача с указанным ID")
+	}
 
+	err = saveTasksList(tasks, FILENAME)
+	if err != nil {
+		return types.TaskT{}, fmt.Errorf("не удалось сохранить весь список задач в файл: %v", err)
+	}
+
+	return targetTask, nil
 }
 
 func RemoveTask() {
@@ -45,7 +65,26 @@ func ClearAllTasks() {
 
 }
 
-func saveToFile(task types.TaskT) (int, error) {
+func saveTasksList(tasks []types.TaskT, filePath string) error {
+	data, err := json.MarshalIndent(tasks, "", "    ")
+	if err != nil {
+		return fmt.Errorf("ошибка во время сериализациии данных в JSON: %v", err)
+	}
+	err = os.WriteFile(filePath, data, 0644)
+	if err != nil {
+		return fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
+	}
+	return nil
+}
+
+// func checkTaskAvailability(id int) (bool, error){
+// 	tasks, err := getAllTasks()
+// 	for _, t := range(tasks){
+// 		if t.Id == id
+// 	}
+// }
+
+func saveNewTask(task types.TaskT) (int, error) {
 	filePath := FILENAME
 
 	tasks, err := getAllTasks()
@@ -59,13 +98,9 @@ func saveToFile(task types.TaskT) (int, error) {
 
 	tasks = append(tasks, task)
 
-	data, err := json.MarshalIndent(tasks, "", "    ")
+	err = saveTasksList(tasks, filePath)
 	if err != nil {
-		return 0, fmt.Errorf("ошибка во время сериализациии данных в JSON: %v", err)
-	}
-	err = os.WriteFile(filePath, data, 0644)
-	if err != nil {
-		return 0, fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
+		return 0, fmt.Errorf("не удалось сохранить весь список задач в файл: %v", err)
 	}
 	return task.Id, nil
 }
