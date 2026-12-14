@@ -17,7 +17,7 @@ func main(){
 	var taskText string
 	scnr := bufio.NewScanner(os.Stdin)
 	for {
-		fmt.Print("Введите команду (add, list, done, rm, clear): \n")
+		fmt.Print("\n\n------------Введите команду (add, list, done, rm, clear): \n")
 		_, err := fmt.Scan(&cmd)
 		if err != nil {
 			slog.Error(fmt.Sprintf("ошика во время считывания команды: %v", err))
@@ -41,7 +41,13 @@ func main(){
 			fmt.Printf("ID добавленной задачи: %d\n", taskId)
 
 		case "list":
-			service.ListTasks()
+			tasks, err := service.ListTasks()
+			if err != nil {
+				slog.Error(fmt.Sprintf("не удалось побработать запрос на получения списка всех задач: %v", err))
+			}
+			for _, t := range tasks {
+				fmt.Printf("\n\nID: %d,\ntext: %s,\nisDone: %t\n", t.Id, t.Text, t.IsDone)
+			}
 
 		case "done":
 			service.DoneTask()

@@ -24,7 +24,12 @@ func AddTask(taskText string) (int, error){
 	return id, nil
 }
 
-func ListTasks(){
+func ListTasks() ([]types.TaskT, error){
+	tasks, err := getAllTasks()
+	if err != nil {
+		return nil, fmt.Errorf("ошибка во время получения списка всех задач: %v", err)
+	}
+	return tasks, nil
 
 }
 
@@ -48,9 +53,9 @@ func saveToFile(task types.TaskT) (int, error) {
 		return 0, fmt.Errorf("не удалось извлечь все задачи из файла: %v", err)
 	}
 
-	taskId, err := findMaxTaskId(tasks, filePath)
+	maxTaskId, err := findMaxTaskId(tasks)
 
-	task.Id = taskId + 1
+	task.Id = maxTaskId + 1
 
 	tasks = append(tasks, task)
 
@@ -62,7 +67,7 @@ func saveToFile(task types.TaskT) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("ошибка во время сохранения данных в файл: %v", err)
 	}
-	return taskId, nil
+	return task.Id, nil
 }
 
 func getAllTasks() ([]types.TaskT, error){
@@ -83,7 +88,7 @@ func getAllTasks() ([]types.TaskT, error){
 	return tasks, nil
 }
 
-func findMaxTaskId(tasks []types.TaskT, fileName string) (int, error) {
+func findMaxTaskId(tasks []types.TaskT) (int, error) {
 	if len(tasks) == 0 {
 		return 0, nil
 	}
